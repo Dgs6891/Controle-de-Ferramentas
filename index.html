@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Oficina Tools - Controle de Ferramentas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f1f5f9 0%, #e6ecf4 100%);
+            min-height: 100vh;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Header elegante */
+        .app-header {
+            background: rgba(18, 28, 40, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 40px 40px 40px 40px;
+            padding: 1.8rem 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 35px -8px rgba(0, 20, 30, 0.3), inset 0 1px 2px rgba(255,255,255,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .app-header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #fff, #c1d9ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.2rem;
+        }
+
+        .app-header p {
+            font-size: 0.95rem;
+            opacity: 0.8;
+            font-weight: 400;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        /* Cards modernos */
+        .card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 36px;
+            padding: 1.8rem 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 25px 40px -18px #1e293b, 0 10px 20px -10px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.7);
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: scale(1.01);
+        }
+
+        /* Inputs e selects estilosos */
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #1e2b3c;
+            margin-bottom: 0.5rem;
+            margin-left: 0.3rem;
+        }
+
+        .input-field, .select-field {
+            width: 100%;
+            padding: 1.2rem 1.4rem;
+            border: none;
+            background: rgba(255,255,255,0.9);
+            border-radius: 34px;
+            font-size: 1rem;
+            color: #0a1a2a;
+            box-shadow: inset 0 6px 10px rgba(0,0,0,0.02), 0 4px 6px rgba(0,0,0,0.02);
+            border: 1px solid rgba(255,255,255,1);
+            transition: all 0.2s;
+            appearance: none;
+        }
+
+        .select-field {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2334495e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1.2rem center;
+            background-size: 1.4rem;
+        }
+
+        .input-field:focus, .select-field:focus {
+            outline: none;
+            border-color: #2b6c9e;
+            box-shadow: 0 0 0 4px rgba(0, 110, 255, 0.15);
+        }
+
+        /* Upload de imagem customizado com opções de câmera/galeria */
+        .photo-upload-area {
+            border: 2px dashed #aac2d9;
+            border-radius: 34px;
+            padding: 1.2rem;
+            text-align: center;
+            background: rgba(255,255,255,0.5);
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-bottom: 0.8rem;
+        }
+
+        .photo-upload-area:hover {
+            background: rgba(255,255,255,0.8);
+            border-color: #2b6c9e;
+        }
+
+        .photo-options {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 0.5rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .photo-option-btn {
+            flex: 1;
+            background: rgba(255,255,255,0.8);
+            border: 1px solid #b6cfec;
+            padding: 0.9rem;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #153045;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            transition: all 0.2s;
+        }
+
+        .photo-option-btn:hover {
+            background: white;
+            border-color: #2b6c9e;
+        }
+
+        .photo-preview {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            border-radius: 28px;
+            margin-top: 0.8rem;
+            box-shadow: 0 10px 20px -5px rgba(0,0,0,0.2);
+            display: none;
+            border: 2px solid white;
+        }
+
+        .photo-preview.show {
+            display: block;
+        }
+
+        /* Botões elegantes */
+        .btn {
+            border: none;
+            background: white;
+            padding: 1.2rem 2rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #102a3c;
+            box-shadow: 0 8px 18px -6px #1e3b4f40, 0 0 0 1px rgba(255,255,255,0.9) inset;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            width: 100%;
+            margin-top: 0.8rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1d3147, #0f1f30);
+            color: white;
+            box-shadow: 0 10px 20px -8px #0b1a2b, 0 0 0 1px #315573 inset;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #263d58, #142635);
+            transform: scale(1.02);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.7);
+            color: #0d263b;
+            border: 1px solid rgba(255,255,255,0.9);
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1.8rem;
+        }
+
+        .btn-group .btn {
+            flex: 1 1 auto;
+            width: auto;
+            min-width: 140px;
+        }
+
+        /* Lista de ferramentas em uso */
+        .tools-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            max-height: 380px;
+            overflow-y: auto;
+            padding-right: 0.3rem;
+        }
+
+        .tool-item {
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 26px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border: 1px solid rgba(255,255,255,0.8);
+            box-shadow: 0 6px 12px -8px #00000030;
+            transition: all 0.2s;
+        }
+
+        .tool-item:hover {
+            background: white;
+        }
+
+        .tool-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 24px;
+            background: #d9e2ef;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: 0 6px 10px -4px #00000020;
+        }
+
+        .tool-info {
+            flex: 1;
+        }
+
+        .tool-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #001e2f;
+        }
+
+        .tool-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            font-size: 0.8rem;
+            color: #39536e;
+            margin-top: 4px;
+        }
+
+        .tool-meta span {
+            background: rgba(0,60,120,0.06);
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            border: 1px solid rgba(255,255,255,0.7);
+        }
+
+        .btn-exit {
+            background: #dc3c4c20;
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 30px;
+            font-size: 1.4rem;
+            color: #b00020;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            border: 1px solid #ffc2c2;
+            transition: 0.1s;
+        }
+
+        .btn-exit:hover {
+            background: #dc3c4c;
+            color: white;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #446688;
+            font-style: italic;
+            padding: 2rem;
+            background: rgba(255,255,255,0.3);
+            border-radius: 40px;
+            font-weight: 500;
+        }
+
+        /* Modal de confirmação personalizado */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.2s;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 48px;
+            padding: 2rem 1.8rem;
+            max-width: 320px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 40px 60px -20px #00000060;
+            border: 1px solid rgba(255,255,255,0.9);
+            transform: scale(0.9);
+            transition: 0.2s;
+        }
+
+        .modal-overlay.show .modal-card {
+            transform: scale(1);
+        }
+
+        .modal-icon {
+            font-size: 3.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #122b3f;
+            margin-bottom: 0.8rem;
+        }
+
+        .modal-text {
+            color: #2f4a6a;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 1rem;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            background: white;
+            color: #1f3f5c;
+            box-shadow: 0 4px 8px #00000010;
+        }
+
+        .modal-btn.confirm {
+            background: #1d3147;
+            color: white;
+        }
+
+        .modal-btn.confirm:hover {
+            background: #2b4565;
+        }
+
+        /* relatório texto */
+        .report-box {
+            background: #0e2233;
+            border-radius: 32px;
+            padding: 1.4rem;
+            color: #c6e0f5;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 2px solid #2f5577;
+            margin: 1.5rem 0 0.8rem 0;
+            display: none;
+        }
+
+        .report-box.show {
+            display: block;
+        }
+
+        .copy-btn {
+            background: #1f3d5a;
+            color: white;
+            border: none;
+            padding: 0.9rem;
+            border-radius: 50px;
+            font-weight: 600;
+            width: 100%;
+            margin-bottom: 1rem;
+            display: none;
+            cursor: pointer;
+        }
+
+        .copy-btn.show {
+            display: block;
+        }
+
+        /* responsividade extra */
+        @media (max-width: 420px) {
+            .app-header h1 { font-size: 1.9rem; }
+            .btn-group { flex-direction: column; }
+            .tool-item { flex-wrap: wrap; }
+            .photo-options { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- cabeçalho -->
+    <div class="app-header">
+        <h1>⚙️ OFICINA<br>TOOLS</h1>
+        <p>🔧 controle inteligente de ferramentas</p>
+    </div>
+
+    <!-- card de entrada -->
+    <div class="card">
+        <div class="input-group">
+            <label class="input-label">🛠️ NOME DA FERRAMENTA</label>
+            <input type="text" id="toolName" class="input-field" placeholder="ex.: Chave de fenda, talhadeira...">
+        </div>
+
+        <div class="input-group">
+            <label class="input-label">📸 FOTO (opcional)</label>
+            <div class="photo-options">
+                <button class="photo-option-btn" id="cameraBtn">📷 Câmera</button>
+                <button class="photo-option-btn" id="galleryBtn">🖼️ Galeria</button>
+            </div>
+            <input type="file" id="photoInput" accept="image/*" style="display: none;">
+            <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display: none;">
+            <img id="imagePreview" class="photo-preview" alt="pré-visualização">
+        </div>
+
+        <div class="input-group">
+            <label class="input-label">👨‍🔧 MECÂNICO</label>
+            <select id="mechanicSelect" class="select-field">
+                <option value="" disabled selected>— selecione —</option>
+                <option value="Elias">Elias</option>
+                <option value="Jailton">Jailton</option>
+                <option value="Mayk">Mayk</option>
+                <option value="Miguel">Miguel</option>
+                <option value="Paulista">Paulista</option>
+                <option value="Dimas">Dimas</option>
+            </select>
+        </div>
+
+        <button class="btn btn-primary" id="registerBtn">➕ REGISTRAR SAÍDA</button>
+    </div>
+
+    <!-- ferramentas em uso -->
+    <div class="card" style="padding-top: 1rem;">
+        <h3 style="color:#0e263a; margin-left: 0.3rem;">📋 FERRAMENTAS EM USO</h3>
+        <ul class="tools-list" id="toolsListContainer">
+            <li class="empty-message">Nenhuma ferramenta em uso</li>
+        </ul>
+    </div>
+
+    <!-- ações de relatório -->
+    <div class="card" style="padding: 1.5rem;">
+        <div class="btn-group">
+            <button class="btn btn-secondary" id="reportTextBtn">📄 GERAR RELATÓRIO</button>
+            <button class="btn btn-secondary" id="reportPdfBtn">📑 GERAR PDF</button>
+        </div>
+
+        <!-- área de relatório texto + copiar -->
+        <div id="reportTextContainer" class="report-box"></div>
+        <button id="copyTextBtn" class="copy-btn">📋 COPIAR TEXTO</button>
+    </div>
+</div>
+
+<!-- Modal de confirmação de entrega -->
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal-card">
+        <div class="modal-icon">🔧✅</div>
+        <div class="modal-title">Confirmar entrega</div>
+        <div class="modal-text" id="modalMessage">O mecânico devolveu a ferramenta?</div>
+        <div class="modal-actions">
+            <button class="modal-btn" id="modalCancel">Cancelar</button>
+            <button class="modal-btn confirm" id="modalConfirm">Confirmar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ==================== DADOS E LOCALSTORAGE ====================
+        let tools = [];
+        let pendingDeleteId = null; // armazena ID para exclusão confirmada
+
+        // Carregar dados salvos
+        function loadFromStorage() {
+            const stored = localStorage.getItem('oficina_tools');
+            if (stored) {
+                try { tools = JSON.parse(stored); } catch(e){ tools = []; }
+            } else {
+                tools = [];
+            }
+            renderTools();
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('oficina_tools', JSON.stringify(tools));
+        }
+
+        // ==================== ELEMENTOS ====================
+        const toolNameInput = document.getElementById('toolName');
+        const mechanicSelect = document.getElementById('mechanicSelect');
+        const photoInput = document.getElementById('photoInput');
+        const cameraInput = document.getElementById('cameraInput');
+        const cameraBtn = document.getElementById('cameraBtn');
+        const galleryBtn = document.getElementById('galleryBtn');
+        const imagePreview = document.getElementById('imagePreview');
+        const registerBtn = document.getElementById('registerBtn');
+        const toolsContainer = document.getElementById('toolsListContainer');
+        const reportTextBtn = document.getElementById('reportTextBtn');
+        const reportPdfBtn = document.getElementById('reportPdfBtn');
+        const reportTextContainer = document.getElementById('reportTextContainer');
+        const copyTextBtn = document.getElementById('copyTextBtn');
+        
+        // Elementos do modal
+        const modalOverlay = document.getElementById('confirmModal');
+        const modalMessage = document.getElementById('modalMessage');
+        const modalCancel = document.getElementById('modalCancel');
+        const modalConfirm = document.getElementById('modalConfirm');
+
+        // Variável para armazenar imagem em base64 temporariamente
+        let currentImageBase64 = '';
+
+        // ==================== FUNÇÕES DE IMAGEM ====================
+        // Botão da galeria
+        galleryBtn.addEventListener('click', () => photoInput.click());
+
+        // Botão da câmera (com capture="environment" para usar câmera traseira)
+        cameraBtn.addEventListener('click', () => cameraInput.click());
+
+        // Quando escolher arquivo da galeria
+        photoInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    currentImageBase64 = ev.target.result;
+                    imagePreview.src = ev.target.result;
+                    imagePreview.classList.add('show');
+                };
+                reader.readAsDataURL(file);
+            }
+            // Limpar o outro input para não conflitar
+            cameraInput.value = '';
+        });
+
+        // Quando capturar foto da câmera
+        cameraInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    currentImageBase64 = ev.target.result;
+                    imagePreview.src = ev.target.result;
+                    imagePreview.classList.add('show');
+                };
+                reader.readAsDataURL(file);
+            }
+            // Limpar o outro input
+            photoInput.value = '';
+        });
+
+        // ==================== REGISTRAR FERRAMENTA ====================
+        registerBtn.addEventListener('click', function() {
+            const name = toolNameInput.value.trim();
+            const mechanic = mechanicSelect.value;
+
+            if (!name) {
+                alert('Por favor, insira o nome da ferramenta.');
+                return;
+            }
+            if (!mechanic) {
+                alert('Selecione um mecânico.');
+                return;
+            }
+
+            // data e hora
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('pt-BR');
+            const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            const dateTime = `${dateStr} ${timeStr}`;
+
+            const newTool = {
+                id: Date.now() + Math.random(),
+                name: name,
+                mechanic: mechanic,
+                date: dateStr,
+                time: timeStr,
+                dateTime: dateTime,
+                image: currentImageBase64 || ''  // guarda a imagem em base64
+            };
+
+            tools.push(newTool);
+            saveToStorage();
+            renderTools();
+
+            // limpar campos
+            toolNameInput.value = '';
+            mechanicSelect.value = '';
+            currentImageBase64 = '';
+            imagePreview.classList.remove('show');
+            photoInput.value = '';
+            cameraInput.value = '';
+        });
+
+        // ==================== RENDERIZAR LISTA ====================
+        function renderTools() {
+            if (tools.length === 0) {
+                toolsContainer.innerHTML = '<li class="empty-message">🔨 Nenhuma ferramenta em uso</li>';
+                return;
+            }
+
+            let html = '';
+            tools.forEach(tool => {
+                const imgHtml = tool.image ? `<img src="${tool.image}" class="tool-image" alt="foto">` : '<div class="tool-image" style="background: #c0d2e6; display:flex; align-items:center; justify-content:center; color:#1e3f5e;">📷</div>';
+                html += `
+                    <li class="tool-item" data-id="${tool.id}">
+                        ${imgHtml}
+                        <div class="tool-info">
+                            <div class="tool-name">${tool.name}</div>
+                            <div class="tool-meta">
+                                <span>👤 ${tool.mechanic}</span>
+                                <span>⏱️ ${tool.dateTime}</span>
+                            </div>
+                        </div>
+                        <button class="btn-exit" onclick="window.promptReturn(${tool.id})" title="finalizar uso">✓</button>
+                    </li>
+                `;
+            });
+            toolsContainer.innerHTML = html;
+        }
+
+        // ==================== MODAL DE CONFIRMAÇÃO ====================
+        // Função chamada ao clicar no botão de devolver
+        window.promptReturn = function(id) {
+            const tool = tools.find(t => t.id === id);
+            if (!tool) return;
+            
+            pendingDeleteId = id;
+            modalMessage.innerText = `O mecânico ${tool.mechanic} devolveu a ferramenta "${tool.name}"?`;
+            modalOverlay.classList.add('show');
+        };
+
+        // Cancelar
+        modalCancel.addEventListener('click', function() {
+            modalOverlay.classList.remove('show');
+            pendingDeleteId = null;
+        });
+
+        // Confirmar exclusão
+        modalConfirm.addEventListener('click', function() {
+            if (pendingDeleteId) {
+                tools = tools.filter(t => t.id !== pendingDeleteId);
+                saveToStorage();
+                renderTools();
+                // esconder relatório se estiver visível
+                reportTextContainer.classList.remove('show');
+                copyTextBtn.classList.remove('show');
+            }
+            modalOverlay.classList.remove('show');
+            pendingDeleteId = null;
+        });
+
+        // Fechar modal clicando fora
+        modalOverlay.addEventListener('click', function(e) {
+            if (e.target === modalOverlay) {
+                modalOverlay.classList.remove('show');
+                pendingDeleteId = null;
+            }
+        });
+
+        // ==================== GERAR RELATÓRIO TEXTO ====================
+        function generateReportText() {
+            if (tools.length === 0) return 'Nenhuma ferramenta em uso no momento.';
+
+            let report = '🔧 RELATÓRIO DE FERRAMENTAS EM USO - OFICINA\n';
+            report += '==========================================\n';
+            report += `Gerado em: ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR')}\n`;
+            report += `Total de ferramentas: ${tools.length}\n\n`;
+
+            tools.forEach((t, idx) => {
+                report += `${idx+1}. ${t.name.toUpperCase()}\n`;
+                report += `   👨‍🔧 Mecânico: ${t.mechanic}\n`;
+                report += `   ⏱️  Retirada: ${t.dateTime}\n`;
+                report += `   🖼️  Imagem: ${t.image ? '✔️ anexada' : '❌ sem foto'}\n`;
+                report += '------------------------------------------\n';
+            });
+
+            report += '==========================================\n';
+            report += 'Ferramentas não devolvidas. Use o botão ✓ para baixa.';
+            return report;
+        }
+
+        reportTextBtn.addEventListener('click', function() {
+            const report = generateReportText();
+            reportTextContainer.textContent = report;
+            reportTextContainer.classList.add('show');
+            copyTextBtn.classList.add('show');
+        });
+
+        copyTextBtn.addEventListener('click', function() {
+            const text = reportTextContainer.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✅ Relatório copiado para a área de transferência!');
+            }).catch(() => {
+                alert('❌ Não foi possível copiar.');
+            });
+        });
+
+        // ==================== GERAR PDF COM IMAGENS ====================
+        reportPdfBtn.addEventListener('click', function() {
+            if (tools.length === 0) {
+                alert('Nenhuma ferramenta em uso para gerar PDF.');
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+
+            async function generatePdfWithImages() {
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                let y = 10;
+
+                for (let i = 0; i < tools.length; i++) {
+                    const tool = tools[i];
+                    if (i > 0) pdf.addPage();
+
+                    pdf.setFontSize(16);
+                    pdf.setTextColor(10,30,50);
+                    pdf.text(`Ferramenta: ${tool.name}`, 15, y);
+                    pdf.setFontSize(11);
+                    pdf.text(`Mecânico: ${tool.mechanic}`, 15, y + 7);
+                    pdf.text(`Data/Hora: ${tool.dateTime}`, 15, y + 14);
+
+                    if (tool.image) {
+                        try {
+                            const imgProps = pdf.getImageProperties(tool.image);
+                            let imgWidth = 70;
+                            let imgHeight = (imgProps.height * imgWidth) / imgProps.width;
+                            if (imgHeight > 50) {
+                                imgHeight = 50;
+                                imgWidth = (imgProps.width * imgHeight) / imgProps.height;
+                            }
+                            pdf.addImage(tool.image, 'JPEG', 15, y + 20, imgWidth, imgHeight);
+                        } catch (e) {
+                            pdf.text('(imagem não pode ser processada)', 15, y + 25);
+                        }
+                    } else {
+                        pdf.text('(sem foto)', 15, y + 22);
+                    }
+
+                    pdf.line(10, 280, 200, 280);
+                }
+
+                pdf.save('relatorio_ferramentas_oficina.pdf');
+            }
+
+            generatePdfWithImages().catch(err => {
+                alert('Erro ao gerar PDF: ' + err);
+            });
+        });
+
+        // ==================== INICIALIZAÇÃO ====================
+        loadFromStorage();
+
+        // Expor funções globalmente
+        window.promptReturn = window.promptReturn;
+
+    })();
+</script>
+
+<!-- Bibliotecas para PDF: jsPDF + html2canvas -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</body>
+</html>
